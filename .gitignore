@@ -1,0 +1,40 @@
+# Node.js / React
+node_modules/
+build/
+dist/
+.env
+.env.local
+npm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ML / Data (модели и аудио не коммитим)
+*.pt
+*.pth
+*.onnx
+*.wav
+*.mp3
+*.flac
+dataset/
+data/
+
+# Jupyter
+.ipynb_checkpoints/
