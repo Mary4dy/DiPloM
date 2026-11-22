@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import WelcomeScreen from './components/WelcomeScreen';
 import SurveyForm from './components/SurveyForm';
+import CalibrationScreen from './components/CalibrationScreen';
 import './App.css';
 
 function App() {
@@ -11,35 +12,42 @@ function App() {
     singingExperience: null,
   });
 
-  const handleStartSurvey = () => {
-    setCurrentStep('survey');
-  };
+  const handleStartSurvey = () => setCurrentStep('survey');
 
   const handleSurveyComplete = (surveyData) => {
     setUserData(prev => ({ ...prev, ...surveyData }));
-    console.log('[ONBOARDING] Данные пользователя собраны:', { ...userData, ...surveyData });
     setCurrentStep('calibration');
+  };
+
+  const handleCalibrationComplete = (fullData) => {
+    setUserData(fullData);
+    console.log('[FLOW] Все метаданные собраны:', fullData);
+    setCurrentStep('recording'); // Заглушка для Этапа 3
   };
 
   const renderStep = () => {
     switch (currentStep) {
       case 'welcome':
         return <WelcomeScreen onStart={handleStartSurvey} />;
-      
       case 'survey':
         return <SurveyForm onComplete={handleSurveyComplete} />;
-      
       case 'calibration':
         return (
+          <CalibrationScreen
+            onComplete={handleCalibrationComplete}
+            userData={userData}
+          />
+        );
+      case 'recording':
+        return (
           <div className="screen">
-            <h2>Этап 2: Калибровка микрофона</h2>
-            <p>Здесь будет запрос доступа к микрофону и VU-метр.</p>
+            <h2>Этап 3: Вокальный тест</h2>
+            <p>Здесь будет запись арпеджио.</p>
             <p className="debug-info">
-              Собранные данные: {JSON.stringify(userData, null, 2)}
+              Итоговые данные: {JSON.stringify(userData, null, 2)}
             </p>
           </div>
         );
-      
       default:
         return <div>Ошибка навигации</div>;
     }

@@ -229,3 +229,129 @@ body {
   white-space: pre-wrap;
   margin-top: 16px;
 }
+
+/* === КАЛИБРОВКА === */
+.calibration-screen {
+  text-align: center;
+}
+
+.calibration-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+
+.calibration-icon.loading {
+  animation: pulse 1.5s infinite;
+}
+
+.calibration-icon.success {
+  color: #00b894;
+}
+
+.calibration-icon.error {
+  color: #d63031;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.95); }
+}
+
+.calibration-description {
+  font-size: 15px;
+  color: var(--color-text-muted);
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+
+.calibration-steps {
+  list-style: none;
+  text-align: left;
+  margin: 0 auto 28px;
+  max-width: 320px;
+}
+
+.calibration-steps li {
+  padding: 10px 0;
+  font-size: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.calibration-steps li:last-child {
+  border-bottom: none;
+}
+
+/* === VU-METER === */
+.vu-meter-container {
+  margin: 32px 0;
+}
+
+.vu-meter {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  align-items: flex-end;
+  height: 60px;
+  padding: 12px;
+  background: #f1f2f6;
+  border-radius: 10px;
+}
+
+.vu-segment {
+  width: 12px;
+  height: 100%;
+  border-radius: 3px;
+  transition: background-color 0.1s ease, opacity 0.1s ease;
+}
+
+.vu-meter.clipping {
+  animation: clip-flash 0.3s infinite;
+}
+
+@keyframes clip-flash {
+  0%, 100% { background: #f1f2f6; }
+  50% { background: #ffe0e0; }
+}
+
+.vu-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--color-text-muted);
+  padding: 0 12px;
+}
+
+.calibration-warning {
+  background: #fff3cd;
+  color: #856404;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-top: 16px;
+}
+
+/* === SUCCESS INFO === */
+.calibration-success-info {
+  background: #f0fff4;
+  border: 1px solid #c3e6cb;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 20px 0 24px;
+  text-align: left;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+.info-row span {
+  color: var(--color-text-muted);
+}
+
+.error-text {
+  color: var(--color-error);
+}
