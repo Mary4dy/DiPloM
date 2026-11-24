@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import WelcomeScreen from './components/WelcomeScreen';
 import SurveyForm from './components/SurveyForm';
 import CalibrationScreen from './components/CalibrationScreen';
+import RecordingScreen from './components/RecordingScreen';
 import './App.css';
 
 function App() {
@@ -11,6 +12,7 @@ function App() {
     ageGroup: null,
     singingExperience: null,
   });
+  const [audioData, setAudioData] = useState(null);
 
   const handleStartSurvey = () => setCurrentStep('survey');
 
@@ -21,8 +23,22 @@ function App() {
 
   const handleCalibrationComplete = (fullData) => {
     setUserData(fullData);
-    console.log('[FLOW] Все метаданные собраны:', fullData);
-    setCurrentStep('recording'); // Заглушка для Этапа 3
+    setCurrentStep('recording');
+  };
+
+  const handleRecordingComplete = (fullData) => {
+    setUserData(fullData);
+    setAudioData({
+      blob: fullData.audioBlob,
+      meta: fullData.recordingMeta,
+    });
+    console.log('[FLOW] Готово к отправке на backend:', {
+      gender: fullData.gender,
+      ageGroup: fullData.ageGroup,
+      audioSize: fullData.audioBlob.size,
+      sampleRate: fullData.recordingMeta.sampleRate,
+    });
+    setCurrentStep('results');
   };
 
   const renderStep = () => {
@@ -40,11 +56,20 @@ function App() {
         );
       case 'recording':
         return (
+          <RecordingScreen
+            onComplete={handleRecordingComplete}
+            userData={userData}
+          />
+        );
+      case 'results':
+        return (
           <div className="screen">
-            <h2>Этап 3: Вокальный тест</h2>
-            <p>Здесь будет запись арпеджио.</p>
+            <h2>Этап 4-5: Анализ и результаты</h2>
+            <p>Здесь будет отправка на backend и страница результатов.</p>
             <p className="debug-info">
-              Итоговые данные: {JSON.stringify(userData, null, 2)}
+              {audioData && `Аудио: ${(audioData.blob.size / 1024).toFixed(1)} KB, SR: ${audioData.meta.sampleRate} Hz`}
+              {'\n'}
+              Пользователь: {JSON.stringify(userData, null, 2)}
             </p>
           </div>
         );
