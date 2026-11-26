@@ -3,7 +3,10 @@ import WelcomeScreen from './components/WelcomeScreen';
 import SurveyForm from './components/SurveyForm';
 import CalibrationScreen from './components/CalibrationScreen';
 import RecordingScreen from './components/RecordingScreen';
+import ResultsScreen from './components/ResultsScreen';
 import './App.css';
+
+const API_URL = 'http://localhost:8000';
 
 function App() {
   const [currentStep, setCurrentStep] = useState('welcome');
@@ -12,7 +15,8 @@ function App() {
     ageGroup: null,
     singingExperience: null,
   });
-  const [audioData, setAudioData] = useState(null);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
 
   const handleStartSurvey = () => setCurrentStep('survey');
 
@@ -26,19 +30,44 @@ function App() {
     setCurrentStep('recording');
   };
 
-  const handleRecordingComplete = (fullData) => {
+  const handleRecordingComplete = async (fullData) => {
     setUserData(fullData);
-    setAudioData({
-      blob: fullData.audioBlob,
-      meta: fullData.recordingMeta,
-    });
-    console.log('[FLOW] Готово к отправке на backend:', {
-      gender: fullData.gender,
-      ageGroup: fullData.ageGroup,
-      audioSize: fullData.audioBlob.size,
-      sampleRate: fullData.recordingMeta.sampleRate,
-    });
-    setCurrentStep('results');
+    setCurrentStep('analyzing');
+    await sendToBackend(fullData);
+  };
+
+  const sendToBackend = async (data) => {
+    setError(null);
+    try {
+      const formData = new FormData();
+      formData.append('audio', data.audioBlob, 'voice_test.wav');
+      formData.append('gender', data.gender);
+      formData.append('age_group', data.ageGroup || '');
+      formData.append('singing_experience', data.singingExperience || '');
+
+      console.log('[API] Отправка на backend...');
+
+      const response = await fetch(`${API_URL}/predict`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || `HTTP ${response.status}`);
+      }
+
+      const resultData = await response.json();
+      console.log('[API] Результат:', resultData);
+      
+      setResult(resultData);
+      setCurrentStep('results');
+      
+    } catch (err) {
+      console.error('[API] Ошибка:', err);
+      setError(err.message);
+      setCurrentStep('error');
+    }
   };
 
   const renderStep = () => {
@@ -61,16 +90,27 @@ function App() {
             userData={userData}
           />
         );
+      case 'analyzing':
+        return (
+          <div className="screen analyzing-screen">
+            <div className="analyzing-icon">🧠</div>
+            <h2>Анализируем ваш голос...</h2>
+            <p className="analyzing-description">
+              Нейросеть сравнивает ваш тембр с эталонными образцами
+            </p>
+            <div className="analyzing-spinner" />
+          </div>
+        );
       case 'results':
+        return <ResultsScreen result={result} userData={userData} />;
+      case 'error':
         return (
           <div className="screen">
-            <h2>Этап 4-5: Анализ и результаты</h2>
-            <p>Здесь будет отправка на backend и страница результатов.</p>
-            <p className="debug-info">
-              {audioData && `Аудио: ${(audioData.blob.size / 1024).toFixed(1)} KB, SR: ${audioData.meta.sampleRate} Hz`}
-              {'\n'}
-              Пользователь: {JSON.stringify(userData, null, 2)}
-            </p>
+            <h2>Ошибка</h2>
+            <p>{error}</p>
+            <button className="btn-primary" onClick={() => setCurrentStep('recording')}>
+              Попробовать снова
+            </button>
           </div>
         );
       default:
